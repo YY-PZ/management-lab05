@@ -6,6 +6,7 @@ import Header from "./components/Header";
 import Legend from "./components/Legend";
 import HeatmapChart from "./components/HeatmapChart";
 import RiskSidebar from "./components/RiskSidebar";
+import BreakdownChart from "./components/BreakdownChart";
 
 import "./styles.css";
 
@@ -22,6 +23,7 @@ export default function App() {
     const [risks, setRisks] = useState([]);
     const [heatmapData, setHeatmapData] = useState(null);
     const [error, setError] = useState(null);
+    const [view, setView] = useState("heatmap");
 
     useEffect(() => {
         async function loadCsv() {
@@ -130,30 +132,36 @@ export default function App() {
 
     return (
         <div className="container">
-            <Header />
+            <Header view={view} onChangeView={setView} />
             {error && (
                 <div style={{ background: "#ffe6e6", padding: 12, borderRadius: 8, marginTop: 12 }}>
                     <strong>CSV load error:</strong> {error}
                 </div>
             )}
 
-            <div className="main-content">
-                <div className="chart-section">
-                    <div className="axis-label" style={{ textAlign: "center" }}>
-                        Impact →
+            {view === "heatmap" ? (
+                <div className="main-content">
+                    <div className="chart-section">
+                        <div className="axis-label" style={{ textAlign: "center" }}>
+                            Impact →
+                        </div>
+
+                        {heatmapData ? <HeatmapChart heatmapData={heatmapData} /> : <p>Loading chart...</p>}
+
+                        <div className="axis-label" style={{ textAlign: "center" }}>
+                            ← Likelihood
+                        </div>
+
+                        <Legend />
                     </div>
 
-                    {heatmapData ? <HeatmapChart heatmapData={heatmapData} /> : <p>Loading chart...</p>}
-
-                    <div className="axis-label" style={{ textAlign: "center" }}>
-                        ← Likelihood
-                    </div>
-
-                    <Legend />
+                    <RiskSidebar risks={risks} />
                 </div>
-
-                <RiskSidebar risks={risks} />
-            </div>
+            ) : (
+                <div className="chart-section">
+                    <BreakdownChart risks={risks} />
+                </div>
+            )}
         </div>
     );
 }
