@@ -210,7 +210,8 @@ export default function App() {
                 </div>
             ) : (
                 <div className="chart-section">
-                    <BreakdownChart risks={filteredRisks} />
+                    {/* Breakdown should reflect overall contributions, independent of Heatmap filters */}
+                    <BreakdownChart risks={risks} />
                 </div>
             )}
         </div>
