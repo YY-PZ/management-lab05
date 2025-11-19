@@ -7,6 +7,7 @@ import Legend from "./components/Legend";
 import HeatmapChart from "./components/HeatmapChart";
 import RiskSidebar from "./components/RiskSidebar";
 import BreakdownChart from "./components/BreakdownChart";
+import { getRiskLevel } from "./components/utils";
 
 import "./styles.css";
 
@@ -21,9 +22,10 @@ function normalizeKey(k) {
 
 export default function App() {
     const [risks, setRisks] = useState([]);
-    const [heatmapData, setHeatmapData] = useState(null);
+    const [, setHeatmapData] = useState(null);
     const [error, setError] = useState(null);
     const [view, setView] = useState("heatmap");
+    const [filters, setFilters] = useState({ query: "", level: "all", owner: "all", status: "all" });
 
     useEffect(() => {
         async function loadCsv() {
@@ -130,6 +132,55 @@ export default function App() {
         loadCsv();
     }, []);
 
+    // Derive filtered risks based on sidebar filters (if any)
+    const filteredRisks = (() => {
+        const { query, level, owner, status } = filters || {};
+        const q = (query || "").trim().toLowerCase();
+        let list = [...risks];
+
+        if (q) {
+            list = list.filter((r) =>
+                [r.name, r.category, r.owner, r.status]
+                    .filter(Boolean)
+                    .some((v) => String(v).toLowerCase().includes(q))
+            );
+        }
+        if (level && level !== "all") {
+            list = list.filter((r) => getRiskLevel(r.score) === level);
+        }
+        if (owner && owner !== "all") {
+            list = list.filter((r) => r.owner === owner);
+        }
+        if (status && status !== "all") {
+            list = list.filter((r) => (r.status || "").trim() === status);
+        }
+        // Fixed sort: High -> Low
+        list.sort((a, b) => (b.score ?? 0) - (a.score ?? 0));
+        return list;
+    })();
+
+    // Build heatmap matrix from the filtered set only so the chart strictly reflects filters
+    const filteredHeatmap = (() => {
+        const matrix = {};
+        for (let p = 1; p <= 5; p++) {
+            for (let i = 1; i <= 5; i++) {
+                matrix[`${p}-${i}`] = { probability: p, impact: i, risks: [] };
+            }
+        }
+
+        // Only include risks that have valid probability/impact within the matrix range
+        (filteredRisks || []).forEach((r) => {
+            const p = r?.probability;
+            const i = r?.impact;
+            if (!Number.isFinite(p) || !Number.isFinite(i)) return; // skip invalid
+            if (p < 1 || p > 5 || i < 1 || i > 5) return; // skip out-of-range
+            const key = `${p}-${i}`;
+            matrix[key].risks.push(r);
+        });
+
+        return matrix;
+    })();
+
     return (
         <div className="container">
             <Header view={view} onChangeView={setView} />
@@ -146,7 +197,7 @@ export default function App() {
                             Impact →
                         </div>
 
-                        {heatmapData ? <HeatmapChart heatmapData={heatmapData} /> : <p>Loading chart...</p>}
+                        {filteredHeatmap ? <HeatmapChart heatmapData={filteredHeatmap} /> : <p>Loading chart...</p>}
 
                         <div className="axis-label" style={{ textAlign: "center" }}>
                             ← Likelihood
@@ -155,11 +206,11 @@ export default function App() {
                         <Legend />
                     </div>
 
-                    <RiskSidebar risks={risks} />
+                    <RiskSidebar risks={risks} onFilterChange={setFilters} />
                 </div>
             ) : (
                 <div className="chart-section">
-                    <BreakdownChart risks={risks} />
+                    <BreakdownChart risks={filteredRisks} />
                 </div>
             )}
         </div>

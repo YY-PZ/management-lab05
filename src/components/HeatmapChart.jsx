@@ -31,6 +31,45 @@ export default function HeatmapChart({ heatmapData }) {
             }
         }
 
+        // Plugin to draw numbers on each bubble indicating the number of risks in that cell
+        const bubbleLabelPlugin = {
+            id: "bubbleLabel",
+            afterDatasetsDraw(chart) {
+                const { ctx, data } = chart;
+                const alpha = typeof chart.$labelAlpha === "number" ? chart.$labelAlpha : 1;
+                if (alpha <= 0) return; // wait until animation says it's time to reveal labels
+                data.datasets.forEach((dataset, di) => {
+                    const meta = chart.getDatasetMeta(di);
+                    meta.data.forEach((el, i) => {
+                        const datum = dataset.data[i];
+                        // Use rendered radius from element for accurate sizing
+                        const radius = el?.options?.radius ?? datum?.r ?? 0;
+                        if (!radius || radius < 10) return; // too small to label
+
+                        const { x, y } = el.getProps(["x", "y"], true);
+                        const value = typeof datum.v === "number" ? datum.v : (Array.isArray(datum.risks) ? datum.risks.length : 0);
+                        const text = String(value);
+                        if (value <= 0) return; // nothing to show
+
+                        // Scale font with bubble radius, with sane limits
+                        const fontSize = Math.max(10, Math.min(Math.round(radius * 0.6), 22));
+                        ctx.save();
+                        ctx.font = `${fontSize}px -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif`;
+                        ctx.textAlign = "center";
+                        ctx.textBaseline = "middle";
+
+                        // Fade-in effect synced with chart animation progress
+                        ctx.globalAlpha = Math.max(0, Math.min(1, alpha));
+
+                        // Dark fill for readability (no background/outline)
+                        ctx.fillStyle = "#1f2937"; // slate-800
+                        ctx.fillText(text, x, y);
+                        ctx.restore();
+                    });
+                });
+            },
+        };
+
         const chart = new Chart(ctx, {
             type: "bubble",
             data: {
@@ -92,6 +131,21 @@ export default function HeatmapChart({ heatmapData }) {
                     },
                 },
 
+                // Animate bubbles first, then fade-in labels near the end
+                animation: {
+                    duration: 900,
+                    easing: "easeOutCubic",
+                    onProgress: (anim) => {
+                        const p = anim.currentStep / anim.numSteps;
+                        // start revealing labels after 60% of the animation
+                        const alpha = (p - 0.6) / 0.4; // maps [0.6..1] -> [0..1]
+                        anim.chart.$labelAlpha = Math.max(0, Math.min(1, alpha));
+                    },
+                    onComplete: (anim) => {
+                        anim.chart.$labelAlpha = 1;
+                    },
+                },
+
                 scales: {
                     x: {
                         min: 0.5,
@@ -108,6 +162,7 @@ export default function HeatmapChart({ heatmapData }) {
                     },
                 },
             },
+            plugins: [bubbleLabelPlugin],
         });
 
         return () => chart.destroy();

@@ -35,10 +35,9 @@ h1 {
 }
 
 .main-content {
-    display: flex;
-    flex-direction: row;
-    align-items: flex-start;
-    justify-content: center;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 380px; /* chart grows, sidebar fixed */
+    align-items: start;
     gap: 20px;
     width: 100%;
 }
@@ -47,6 +46,7 @@ h1 {
 .chart-section {
     flex: 1;
     width: 100%;
+    min-width: 0; /* allow charts to shrink without overflow */
 }
 
 body,
@@ -71,8 +71,35 @@ body,
     border-radius: 12px;
     padding: 25px;
     box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    width: 380px;
     max-height: 700px;
     overflow-y: auto;
+    /* Nudge the panel a bit to the right for breathing room */
+    margin-left: 12px;
+
+    /* Firefox custom scrollbar */
+    scrollbar-width: thin; /* auto | thin | none */
+    scrollbar-color: #cbd5e1 #f1f5f9; /* thumb | track */
+}
+
+/* WebKit-based browsers custom scrollbar */
+.sidebar::-webkit-scrollbar {
+    width: 10px;
+}
+
+.sidebar::-webkit-scrollbar-track {
+    background: #f1f5f9; /* slate-100 */
+    border-radius: 8px;
+}
+
+.sidebar::-webkit-scrollbar-thumb {
+    background-color: #cbd5e1; /* slate-300 */
+    border-radius: 8px;
+    border: 2px solid #f1f5f9; /* creates padding around thumb */
+}
+
+.sidebar::-webkit-scrollbar-thumb:hover {
+    background-color: #94a3b8; /* slate-400 */
 }
 
 .sidebar h3 {
@@ -145,13 +172,33 @@ body,
     color: #2c3e50;
 }
 
-@media {
+/* Ensure dropdowns show visible text and options without requiring hover */
+select,
+.sidebar select {
+    color: #111827; /* slate-900 */
+    background: #ffffff;
+    border: 1px solid #d1d5db; /* gray-300 */
+}
+
+option {
+    color: #111827;
+    background: #ffffff;
+}
+
+select:focus {
+    outline: none;
+    box-shadow: 0 0 0 3px rgba(59,130,246,0.25); /* focus ring */
+}
+
+@media (max-width: 1024px) {
     .main-content {
-        grid-template-columns: 1fr;
+        grid-template-columns: 1fr; /* stack */
     }
 
     .sidebar {
+        width: 100%;
         max-height: 400px;
+        margin-left: 0; /* reset on small screens where layout stacks */
     }
 }
 
