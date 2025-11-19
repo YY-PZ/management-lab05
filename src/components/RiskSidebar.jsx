@@ -251,7 +251,7 @@ export default function RiskSidebar({ risks = [], onFilterChange }) {
                                     </div>
                                     <div>
                                         <div style={{ fontSize: 11, color: "#64748b" }}>Owner</div>
-                                        <div>{r.owner || "—"}</div>
+                                        <div>{(r.owner || "").trim().replace(/^@+/, "") || "—"}</div>
                                     </div>
                                     <div>
                                         <div style={{ fontSize: 11, color: "#64748b" }}>Status</div>

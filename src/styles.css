@@ -341,3 +341,109 @@ select:focus {
     color: #34495e;
     line-height: 1.35;
 }
+
+/* Top Risks section (Breakdown complement) */
+.toprisks {
+    margin-top: 26px;
+}
+
+.toprisks-title {
+    font-weight: 800;
+    color: #2c3e50;
+    margin-bottom: 12px;
+}
+
+.toprisks-empty {
+    background: #f8fafc;
+    border: 1px dashed #e5e7eb;
+    color: #64748b;
+    padding: 12px;
+    border-radius: 8px;
+}
+
+.toprisks-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.toprisk-card {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 10px;
+    align-items: start;
+    background: #ffffff;
+    border: 1px solid #e5e7eb;
+    border-left: 6px solid #94a3b8; /* overridden inline per score */
+    border-radius: 10px;
+    padding: 12px;
+    box-shadow: 0 1px 2px rgba(0,0,0,0.04);
+}
+
+.toprisk-main {
+    min-width: 0;
+}
+
+.toprisk-line1 {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 4px;
+}
+
+.toprisk-index {
+    color: #64748b;
+    width: 20px;
+    text-align: right;
+}
+
+.toprisk-category {
+    font-weight: 700;
+    color: #0f172a;
+}
+
+.toprisk-level {
+    font-size: 11px;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 999px;
+    border: 1px solid rgba(0,0,0,0.06);
+}
+
+.toprisk-level.high { background: rgba(231, 76, 60, 0.15); color: #7f1d1d; }
+.toprisk-level.medium { background: rgba(243, 156, 18, 0.15); color: #7c2d12; }
+.toprisk-level.low { background: rgba(39, 174, 96, 0.15); color: #064e3b; }
+
+.toprisk-name {
+    color: #334155;
+    font-size: 13px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.toprisk-meta {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    align-items: flex-end;
+    min-width: 120px;
+}
+
+.toprisk-score {
+    font-weight: 800;
+    color: #0f172a;
+    font-size: 18px;
+}
+
+.toprisk-status, .toprisk-owner {
+    font-size: 12px;
+    color: #475569;
+}
+
+@media (max-width: 640px) {
+    .toprisk-card {
+        grid-template-columns: 1fr; /* stack meta under main on small screens */
+    }
+    .toprisk-meta { align-items: flex-start; }
+}
